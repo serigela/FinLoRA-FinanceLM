@@ -39,9 +39,17 @@ def save_config(config: Dict[str, Any], config_path: str) -> None:
 def load_jsonl(file_path: str) -> List[Dict[str, Any]]:
     """Load data from JSONL file"""
     data = []
-    with open(file_path, 'r') as f:
-        for line in f:
-            data.append(json.loads(line.strip()))
+    with Path(file_path).open(encoding="utf-8") as stream:
+        for line_number, line in enumerate(stream, 1):
+            if not line.strip():
+                continue
+            try:
+                record = json.loads(line)
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"{file_path}:{line_number}: {exc.msg}") from exc
+            if not isinstance(record, dict):
+                raise ValueError(f"{file_path}:{line_number}: expected a JSON object")
+            data.append(record)
     return data
 
 def save_jsonl(data: List[Dict[str, Any]], file_path: str) -> None:
