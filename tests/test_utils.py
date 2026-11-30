@@ -20,3 +20,20 @@ class DatasetTests(unittest.TestCase):
                     path.write_text("{}\n\n" + invalid)
                     with self.assertRaisesRegex(ValueError, r"data\.jsonl:3:"):
                         load_jsonl(path)
+
+    def test_save_to_basename_and_nested_paths(self):
+        with tempfile.TemporaryDirectory() as root:
+            previous = Path.cwd()
+            try:
+                os.chdir(root)
+                for folder in (Path("."), Path("nested/output")):
+                    with self.subTest(folder=folder):
+                        config = folder / "config.yaml"
+                        dataset = folder / "data.jsonl"
+                        data = {"currency": "€"}
+                        save_config(data, str(config))
+                        save_jsonl([data], str(dataset))
+                        self.assertEqual(load_config(str(config)), data)
+                        self.assertEqual(load_jsonl(str(dataset)), [data])
+            finally:
+                os.chdir(previous)

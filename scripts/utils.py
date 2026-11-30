@@ -27,13 +27,14 @@ def setup_logging(log_level: str = "INFO") -> logging.Logger:
 
 def load_config(config_path: str) -> Dict[str, Any]:
     """Load configuration from YAML file"""
-    with open(config_path, 'r') as f:
+    with Path(config_path).open(encoding="utf-8") as f:
         return yaml.safe_load(f)
 
 def save_config(config: Dict[str, Any], config_path: str) -> None:
     """Save configuration to YAML file"""
-    os.makedirs(os.path.dirname(config_path), exist_ok=True)
-    with open(config_path, 'w') as f:
+    destination = Path(config_path)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with destination.open("w", encoding="utf-8") as f:
         yaml.dump(config, f, default_flow_style=False)
 
 def load_jsonl(file_path: str) -> List[Dict[str, Any]]:
@@ -54,8 +55,9 @@ def load_jsonl(file_path: str) -> List[Dict[str, Any]]:
 
 def save_jsonl(data: List[Dict[str, Any]], file_path: str) -> None:
     """Save data to JSONL file"""
-    os.makedirs(os.path.dirname(file_path), exist_ok=True)
-    with open(file_path, 'w') as f:
+    destination = Path(file_path)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with destination.open("w", encoding="utf-8") as f:
         for item in data:
             f.write(json.dumps(item) + '\n')
 
