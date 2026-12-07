@@ -37,3 +37,14 @@ class DatasetTests(unittest.TestCase):
                         self.assertEqual(load_jsonl(str(dataset)), [data])
             finally:
                 os.chdir(previous)
+
+    def test_config_requires_mapping(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / "config.yaml"
+            for contents in ("", "[]", "42", "null"):
+                with self.subTest(contents=contents):
+                    path.write_text(contents)
+                    with self.assertRaisesRegex(ValueError, "expected a YAML mapping"):
+                        load_config(str(path))
+            path.write_text("{}")
+            self.assertEqual(load_config(str(path)), {})

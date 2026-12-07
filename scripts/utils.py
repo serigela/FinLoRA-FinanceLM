@@ -28,7 +28,10 @@ def setup_logging(log_level: str = "INFO") -> logging.Logger:
 def load_config(config_path: str) -> Dict[str, Any]:
     """Load configuration from YAML file"""
     with Path(config_path).open(encoding="utf-8") as f:
-        return yaml.safe_load(f)
+        config = yaml.safe_load(f)
+    if not isinstance(config, dict):
+        raise ValueError(f"{config_path}: expected a YAML mapping")
+    return config
 
 def save_config(config: Dict[str, Any], config_path: str) -> None:
     """Save configuration to YAML file"""
