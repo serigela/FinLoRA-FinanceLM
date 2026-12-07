@@ -2,7 +2,8 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
-from scripts.utils import load_config, load_jsonl, save_config, save_jsonl
+from scripts.utils import (load_config, load_jsonl, save_config, save_jsonl,
+                           format_instruction_template, parse_instruction_template)
 
 
 class DatasetTests(unittest.TestCase):
@@ -48,3 +49,10 @@ class DatasetTests(unittest.TestCase):
                         load_config(str(path))
             path.write_text("{}")
             self.assertEqual(load_config(str(path)), {})
+
+    def test_multiline_instruction_roundtrip(self):
+        fields = ("Summarize\nfaithfully", "Context: earnings\nQuestion: why?",
+                  "First line\nResponse: quoted text\nThird line")
+        self.assertEqual(parse_instruction_template(format_instruction_template(*fields)),
+                         dict(zip(("instruction", "input", "response"), fields)))
+        self.assertEqual(parse_instruction_template("incomplete"), {})

@@ -87,18 +87,16 @@ def format_instruction_template(instruction: str, input_text: str, output_text: 
 
 def parse_instruction_template(text: str) -> Dict[str, str]:
     """Parse instruction template back to components"""
-    parts = text.split('\n')
-    result = {}
-    
-    for part in parts:
-        if part.startswith('Instruction: '):
-            result['instruction'] = part[13:]  # Remove 'Instruction: '
-        elif part.startswith('Input: '):
-            result['input'] = part[7:]  # Remove 'Input: '
-        elif part.startswith('Response: '):
-            result['response'] = part[10:]  # Remove 'Response: '
-    
-    return result
+    instruction, input_marker, remainder = text.partition("\nInput: ")
+    input_text, response_marker, response = remainder.partition("\nResponse: ")
+    if text.startswith("Instruction: ") and input_marker and response_marker:
+        return {
+            "instruction": instruction[len("Instruction: "):],
+            "input": input_text,
+            "response": response,
+        }
+    return {}
+
 
 def count_parameters(model) -> int:
     """Count the number of parameters in a model"""
