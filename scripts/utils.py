@@ -6,6 +6,7 @@ import os
 import json
 import yaml
 import logging
+import tempfile
 from pathlib import Path
 from typing import Dict, Any, List, Optional
 from dotenv import load_dotenv
@@ -60,9 +61,19 @@ def save_jsonl(data: List[Dict[str, Any]], file_path: str) -> None:
     """Save data to JSONL file"""
     destination = Path(file_path)
     destination.parent.mkdir(parents=True, exist_ok=True)
-    with destination.open("w", encoding="utf-8") as f:
-        for item in data:
-            f.write(json.dumps(item) + '\n')
+    temporary_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=destination.parent, delete=False
+        ) as stream:
+            temporary_path = Path(stream.name)
+            for item in data:
+                stream.write(json.dumps(item) + "\n")
+        os.replace(temporary_path, destination)
+    finally:
+        if temporary_path is not None:
+            temporary_path.unlink(missing_ok=True)
+
 
 def create_directories(paths: List[str]) -> None:
     """Create directories if they don't exist"""

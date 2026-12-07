@@ -56,3 +56,13 @@ class DatasetTests(unittest.TestCase):
         self.assertEqual(parse_instruction_template(format_instruction_template(*fields)),
                          dict(zip(("instruction", "input", "response"), fields)))
         self.assertEqual(parse_instruction_template("incomplete"), {})
+
+    def test_failed_serialization_preserves_dataset(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / "data.jsonl"
+            save_jsonl([{"existing": True}], str(path))
+            original = path.read_bytes()
+            with self.assertRaises(TypeError):
+                save_jsonl([{"new": True}, {"invalid": object()}], str(path))
+            self.assertEqual(path.read_bytes(), original)
+            self.assertEqual(list(Path(root).iterdir()), [path])
