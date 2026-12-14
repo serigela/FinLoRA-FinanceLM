@@ -38,8 +38,18 @@ def save_config(config: Dict[str, Any], config_path: str) -> None:
     """Save configuration to YAML file"""
     destination = Path(config_path)
     destination.parent.mkdir(parents=True, exist_ok=True)
-    with destination.open("w", encoding="utf-8") as f:
-        yaml.dump(config, f, default_flow_style=False)
+    temporary_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=destination.parent, delete=False
+        ) as stream:
+            temporary_path = Path(stream.name)
+            yaml.safe_dump(config, stream, default_flow_style=False)
+        os.replace(temporary_path, destination)
+    finally:
+        if temporary_path is not None:
+            temporary_path.unlink(missing_ok=True)
+
 
 def load_jsonl(file_path: str) -> List[Dict[str, Any]]:
     """Load data from JSONL file"""

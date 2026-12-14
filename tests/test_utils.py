@@ -66,3 +66,15 @@ class DatasetTests(unittest.TestCase):
                 save_jsonl([{"new": True}, {"invalid": object()}], str(path))
             self.assertEqual(path.read_bytes(), original)
             self.assertEqual(list(Path(root).iterdir()), [path])
+
+    def test_failed_config_save_preserves_previous_file(self):
+        import yaml
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / "config.yaml"
+            save_config({"learning_rate": 0.01}, str(path))
+            original = path.read_bytes()
+            with self.assertRaises(yaml.representer.RepresenterError):
+                save_config({"invalid": object()}, str(path))
+            self.assertEqual(path.read_bytes(), original)
+            self.assertEqual(list(Path(root).iterdir()), [path])
+            self.assertEqual(load_config(str(path)), {"learning_rate": 0.01})
